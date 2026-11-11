@@ -1,0 +1,2283 @@
+<!--
+    SPIDERWEB HARP - SPIRAL TUNER v1.99999999....
+    JBC
+-->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SPIRAL-HARP v1.99</title>
+    <meta name="author" content="J.B.Cristian">
+    <style>
+        html {
+            font-family: Consolas;
+            margin: 0;
+            background-color: rgb(38, 38, 38);
+        }
+        body{margin:0;}
+
+        div { border:none;}
+
+        .catbut{
+            display:inline-block;
+            border:1px dashed #333;
+            padding:0px 5px;
+            cursor: pointer;
+        }
+
+        .webs {
+            width: 100%;
+            position: absolute;
+            top:-15px;
+            height: 15px;
+            border-radius: 25%;
+            border-bottom:1px solid;
+        }
+
+        .text-mark{
+            font-size:8px;
+            font-family: Consolas, monospace;
+        }
+        .bot{
+            width:100%;
+        }
+
+        .catbut:hover{background-color: #222;}
+
+        #program { display:flex; margin:5px;}
+
+        .panelz{padding:5px;}
+        .panelz:hover{background: rgba(255, 166, 0, 0.102);}
+
+        .sharp {
+            background-color: #000022;
+            position: relative;
+            top: 0;
+            left: 0;
+            width: 512px;
+            color: #666;
+            overflow: hidden;
+        }
+
+        .settings {
+            background-color: #000000;
+            /*width: 512px;*/
+            color: #a2a2a2;
+            font-size: 10px;
+            padding: 7px;
+        }
+
+        #startBtn {
+            position:absolute;
+            left:230px;
+            background: none;
+            border:1px solid #002bff;
+            color: #002bff;
+            top:256px;
+            cursor:pointer;
+        }
+        #startBtn:hover{
+            border:1px solid rgb(51, 75, 255);
+        }
+
+        .string {
+            position: absolute;
+        }
+
+        .string:hover {
+           /*box-shadow: -2px 0px 1px #885;*/
+            cursor: pointer;
+            border-color: #885;
+        }
+        .string:active {
+            cursor:grab;
+            /*box-shadow: -2px 0px 1px #855;*/
+            border-color:#855;
+        }
+
+        input[type=number] {
+            border: 0;
+            background-color: #484538;
+            font-weight: bolder;
+            font-size: 10px;
+            line-height: 14px;
+            width: 40px;
+            text-shadow: 0 0 black;
+        }
+
+        input[type=number]:focus {
+            background-color: #dd7e18;
+        }
+
+        input[type=text] {
+            border: 0;
+            background-color: #555a56;
+            font-weight: bold;
+            font-size: 10px;
+            line-height: 18px;
+            width: 200px;
+            text-shadow:0 0 black;
+        }
+
+        input[type=range] {
+            width: 70px;
+            vertical-align: middle;
+        }
+
+        button {
+            border: 0;
+            background-color: #444;
+            font-weight: bold;
+            font-size: 10px;
+            line-height: 18px;
+            border:1px solid #111;
+        }
+        button:hover{
+            border:1px solid #444;
+        }
+        input[type=checkbox]{
+            vertical-align: middle;
+        }
+        .sect {
+            background-color: #000;
+            font-family: Consolas;
+            font-size: 10px;
+            color: #666;
+            line-height: 15px;
+            padding-left: 0px;
+            border-top:1px solid #333;
+        }
+
+        .gui {
+            font-size: 10px;
+            margin: 20px;
+            color: #888;
+            position: absolute;
+        }
+
+        .lf {
+            width:512px;
+            border:1px dashed #333;
+            background:#000;
+        }
+
+        .rg {
+            border:1px dashed #333;
+            background:#000;
+        }
+
+        #scaleGUI {
+            background-color:#07142A;
+            padding: 5px 0px 5px 0px;
+            position: relative;
+            width: 512px;
+            height: 45px;
+            border-top:1px dashed #333;
+            text-align: center;
+        }
+
+        .autoList{
+            font-size: 9px;
+            background-color:#101011;
+            color:#666;
+            border:1px dashed #333;
+            border-radius: 5px;
+        }
+
+        #space{
+            width: 492px;
+            display: inline-block;
+            position: relative;
+            border-top:1px dashed grey;
+            height: 1px;
+        }
+
+        .space-mark{
+            position: absolute;
+            height: 10px;
+            width : 1px;
+            cursor:pointer;
+        }
+        #pitch-set{
+            font-size: 10px;
+            color: grey;
+            display: flex;
+            justify-content: space-between;
+        }
+        #pitch-set input[type=number]{
+            background-color: unset;
+            color:#885;
+            border: none;
+        }
+
+
+
+        .graph-bars{display: inline-block;}
+
+        .graph-bars div{margin:1px 2px;}
+
+        #shadowbg{background-color: rgba(0, 0, 0, 0.445);position:absolute;width:100%; height:100%;z-index: 10;margin:0;}
+    </style>
+
+    <style>
+        /*UI specs native ui els*/
+        input[type="range"] {
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: auto;
+            max-width: 70px;
+        }
+
+        /***** Track Styles *****/
+        /* Chrome, Safari, Edge, Opera */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #888;
+            height: 6px;
+            border:1px solid #888;
+        }
+
+        /* Firefox */
+        input[type="range"]::-moz-range-track {
+            background: #888;
+            height: 5px;
+            border:1px solid #888;
+        }
+
+        /***** Thumb Styles *****/
+        /* Chrome, Safari, Edge, Opera */
+        input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        margin-top: -5px; /* Centers thumb on track */
+        background-color: rgb(123, 129, 121);
+        height: 15px;
+        width: 5px;
+        }
+
+        /* Firefox */
+        input[type="range"]::-moz-range-thumb {
+        border: none;
+        background-color: rgb(123, 129, 121);
+        height: 15px;
+        width: 6px;
+        }
+
+        /* Base reset */
+        input[type="checkbox"],
+        input[type="radio"] {
+            appearance: none;
+            background-color: #494949;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 13px;
+            height: 13px;
+            border: 1px solid rgb(95, 95, 95);
+            display: inline-grid;
+            place-content: center;
+            cursor: pointer;
+        }
+
+        input[type="radio"] {
+            border-radius: 50%;
+            width:12px;
+            height: 12px;
+        }
+
+        /* indicator */
+        input[type="checkbox"]::before,
+        input[type="radio"]::before {
+            content: "";
+            width: 0.8em;
+            height: 0.8em;
+            transform: scale(0);
+            /*transition: 120ms transform ease-in-out;*/
+            box-shadow: inset 1em 1em rgb(216, 216, 216);
+        }
+
+        input[type="checkbox"]::before {
+        /* checkmark shape */
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        input[type="radio"]::before {
+            border-radius: 50%;
+        }
+
+        input:checked::before {
+        transform: scale(1);
+        }
+
+    </style>
+
+
+</head>
+
+<body>
+    <div id="shadowbg"><button id="startBtn">Start Audio</button></div>
+    <div id="program">
+        
+        <div class="lf">
+            <div id="sweb" class="sharp">
+                
+                <div class="gui">
+                    <div id="guiStr"></div>
+                    <div id="guiLen"></div>
+                    <div id="guiFreq"></div>
+                    <div id="guiRat"></div>
+                </div>
+                <canvas id="cvs" width=512 height=512></canvas>
+            </div>
+            <div id="scaleGUI">
+                <div id="pitch-set">
+                    <div style="margin-left:5px;">
+                        <input type="radio" name="aligned" onclick="ali=0;drawSpace()" >
+                        Min Pitch:
+                        <input type="number" id="min-pitch" value="1" min="1" onchange="calcPitches();">
+                    </div>
+                    <div>
+                        Ruler Mark 1:
+                        <input type="number" id="rulerMark" value="2" max="4" min="0.5" step="0.1" onchange="calcPitches();">
+                    </div>
+                    <div>
+                        <input type="radio" name="aligned" checked onclick="ali=1;drawSpace()">
+                        Max Pitch:
+                        <input type="number" id="max-pitch" value="8000" max="15000" onchange="calcPitches();">
+                    </div>
+                </div>
+                <div id="space"></div>
+            </div>
+            <div class="panelz">
+                <div class="sect" style="display:flex;justify-content: space-between;">
+                    <span>SPIRAL SETTINGS</span>
+                    <div>
+                        <input style="width:9px;height:9px;" type="checkbox" id="color-by-equave"> Display Chromas
+                    </div>
+                    
+                </div>
+                <div class="settings" style="white-space:nobreak;">
+                    <label for="sides-ctrl">Sides</label>
+                    <input type="number" id="sides-ctrl" value="12" min="-100.0" max="100.0" step="0.1">
+
+                    <label for="segments-ctrl">Strings</label>
+                    <input type="number" id="segments-ctrl" value="100" min="1.0" max="500" step="1">
+
+                    <label for="margin-ctrl">Margin</label>
+                    <input type="number" id="margin-ctrl" value="1" min="0" max="2" step=".001">
+
+                    <label for="initRadi-ctrl">Init Radi</label>
+                    <input type="number" id="initRadi-ctrl" value="0" min="0" max="100" step=".1">
+
+                    <label for="zoom-ctrl">Zoom</label>
+                    <input type="range" id="zoom-ctrl" value="2" min="0.01" max="10" step="0.01">
+                </div>
+            </div>
+           
+
+        </div>
+        <div class="rg">
+            <div class="sect">
+                <div class="catbut" onclick="toggleToolMenu();">MAIN SETTINGS</div>
+                <div class="catbut" onclick="toggleToolMenu();">ANALYSIS</div>
+            </div>
+            <div id="synthMenu" style="display:block;">
+                <div class="panelz">
+                    <div class="settings" style="background-color: #07142A;">
+                        <div style="display: flex;justify-content: space-between;">
+                            <div>
+                                <label for="volume-ctrl">Master Volume</label>
+                                <input type="range" id="volume-ctrl" min="0" max="1" step="0.01" value=".5">
+                            </div>
+                            
+                            <div class="midi-monitor">
+                                <div id="midiStatus" class="midi-status" style="display:inline-block;color:#555;">MIDI: Scanning...</div>
+                                <div style="padding:0px 5px;display: inline-block;"><button onclick="getMIDI();" style="font-size:8px; height: 14px; line-height: 12px;">SCAN MIDI</button></div>
+                            </div>
+
+                        </div>
+                        
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <label for="playWithMouse">Play with cursor: </label>
+                            <input type="checkbox" id="playWithMouse" checked>  &nbsp; 
+
+                            <label for="playWithKeyb">Play with Keyboard:</label>
+                            <input type="checkbox" id="playWithKeyb" checked>  &nbsp;
+
+                            <label for="keyrange">Key Range:</label>
+                            <input type="range" id="keyrange" name="keyrange" value="0" min="0" max="79" step="1"> &nbsp;
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panelz">
+                    <div class="sect">
+                        KEY/MOUSE SYNTH
+                    </div>
+                    <div class="settings">
+                        <div style="padding-bottom:10px;" onchange="updateInstSlot();">
+                            <label for="vol1-ctrl">Volume:</label>
+                            <input type="range" id="vol1-ctrl" min="0" max="1" step="0.01" value=".5">
+                            &nbsp;
+                            <input type="radio" id="km-sin" name="waveform" value="sine">
+                            <label for="km-sin">Sin</label>
+                            <input type="radio" id="km-square" name="waveform" value="square">
+                            <label for="km-square">Square</label>
+                            <input type="radio" id="km-tri" name="waveform" value="triangle">
+                            <label for="km-tri">Triangle</label>
+                            <input type="radio" id="km-saw" name="waveform" value="sawtooth">
+                            <label for="km-saw">Saw</label>
+                            ||
+                            <input type="radio" id="km-strings" name="waveform" value="strings">
+                            <label for="km-strings">Strings</label>
+                            <input type="radio" id="km-plucked" name="waveform" value="plucked">
+                            <label for="km-plucked">Keys</label>
+                            <input type="radio" id="km-xen" name="waveform" value="xen" checked>
+                            <label for="km-xen" >Xentone</label>
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <strong>Envelope</strong><br>
+                            <label for="km-attack-ctrl">Attack: </label>
+                            <input type="range" id="km-attack-ctrl" value="0.02" min="0.01" max="0.5" step="0.01"> &nbsp;
+                            <label for="km-release-ctrl">Release: </label>
+                            <input type="range" id="km-release-ctrl" value="0.5" min="0.01" max="0.7" step="0.01"> &nbsp;
+                            <label for="km-note-length-ctrl">Note Length: </label>
+                            <input type="range" id="km-note-length-ctrl" value="0.15" min="0.05" max="2" step="0.05">
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <strong>Vibrato</strong><br>
+                            <label for="km-vibrato-amount-ctrl">Amount: </label>
+                            <input type="range" id="km-vibrato-amount-ctrl" value="0" min="0" max="5" step="0.001"> &nbsp;
+                            <label for="km-vibrato-speed-ctrl">Speed: </label>
+                            <input type="range" id="km-vibrato-speed-ctrl" value="0" min="0" max="30" step="0.5"> &nbsp;
+                            <label for="km-vibrato-onoff-ctrl">ON/OFF:</label>
+                            <input id="km-vibrato-onoff-ctrl" type="checkbox">
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <strong>Delay</strong><br>
+                            <label for="km-delay-time-ctrl">Time:</label>
+                            <input id="km-delay-time-ctrl" type="number" min="0" max="1" step="0.01" value="0.333">  &nbsp;
+                            <label for="km-feedback-ctrl">Feedback:</label>
+                            <input id="km-feedback-ctrl" type="range" min="0" max=".9" step="0.05" value="0.6">  &nbsp;
+                            <label for="km-delay-amount-ctrl">Amount:</label>
+                            <input id="km-delay-amount-ctrl" type="range" min="0" max="1" step="0.05" value=".4">  &nbsp;
+                            <label for="km-delay-onoff-ctrl">ON/OFF:</label>
+                            <input id="km-delay-onoff-ctrl" type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panelz">
+                    <div class="sect">SECUENCER SYNTH</div>
+                    <div class="settings">
+                        <div style="padding-bottom:10px;" onchange="updateInstSlot();">
+                            <label for="vol2-ctrl">Volume:</label>
+                            <input type="range" id="vol2-ctrl" min="0" max="1" step="0.01" value=".5">  &nbsp;
+                
+                            <input type="radio" id="s-sin" name="s-waveform" value="sine" checked>
+                            <label for="s-sin">Sin</label>
+                            <input type="radio" id="s-square" name="s-waveform" value="square">
+                            <label for="s-square">Square</label>
+                            <input type="radio" id="s-tri" name="s-waveform" value="triangle">
+                            <label for="s-tri">Triangle</label>
+                            <input type="radio" id="s-saw" name="s-waveform" value="sawtooth">
+                            <label for="s-saw">Saw</label>
+                            ||
+                            <input type="radio" id="s-strings" name="s-waveform" value="strings" >
+                            <label for="s-strings">Strings</label>
+                            <input type="radio" id="s-plucked" name="s-waveform" value="plucked">
+                            <label for="s-plucked">Keys</label>
+                            <input type="radio" id="s-xen" name="s-waveform" value="xen">
+                            <label for="s-xen">Xentone</label>
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <strong>Envelope</strong><br>
+                            <label for="s-attack-ctrl">Attack: </label>
+                            <input type="range" id="s-attack-ctrl" value="0.02" min="0.01" max="0.5" step="0.01"> &nbsp;
+                            <label for="s-release-ctrl">Release: </label>
+                            <input type="range" id="s-release-ctrl" value="0.2" min="0.01" max="0.7" step="0.01"> &nbsp;
+                            <label for="s-note-length-ctrl">Note Length: </label>
+                            <input type="range" id="s-note-length-ctrl" value="0.2" min="0.05" max="2" step="0.05"> 
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <strong>Vibrato</strong><br>
+                            <label for="s-vibrato-amount-ctrl">Amount: </label>
+                            <input type="range" id="s-vibrato-amount-ctrl" value="0" min="0" max="5" step="0.001"> &nbsp;
+                            <label for="s-vibrato-speed-ctrl">Speed: </label>
+                            <input type="range" id="s-vibrato-speed-ctrl" value="0" min="0" max="30" step="0.5">  &nbsp;
+                            <label for="s-vibrato-onoff-ctrl">ON/OFF:</label>
+                            <input id="s-vibrato-onoff-ctrl" type="checkbox">
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            <strong>Delay</strong><br>
+                            <label for="s-delay-time-ctrl">Time:</label>
+                            <input id="s-delay-time-ctrl" type="number" min="0" max="1" step="0.01" value=".3">  &nbsp;
+                            <label for="s-feedback-ctrl">Feedback:</label>
+                            <input id="s-feedback-ctrl" type="range" min="0" max=".9" step="0.05" value=".6">  &nbsp;
+                            <label for="s-delay-amount-ctrl">Amount:</label>
+                            <input id="s-delay-amount-ctrl" type="range" min="0" max="1" step="0.05" value=".4">  &nbsp;
+                            <label for="s-delay-onoff-ctrl">ON/OFF:</label>
+                            <input id="s-delay-onoff-ctrl" type="checkbox" checked>
+                        </div>
+                    </div>
+
+                    <div class="sect"> SIMPLE SEQUENCER SETTINGS</div>
+                    <div class="settings">
+                    
+                        <label for="sequence">Sequence:</label>
+                        <input type="text" id="sequence" name="sequence" value="1,2,3,4,5">
+                        
+                        <button onclick="stopSounds()||playOrder()">PLAY</button>
+                        <button onclick="stopSounds()">STOP</button>  &nbsp;
+
+                        <label for="seqSpeed">Speed (ms)</label>
+                        <input type="number" id="seqSpeed" name="seqSpeed" value="100" min="10" max="500" step="5"
+                            onclick="stopSounds();">
+
+                            <div style="padding-top: 10px;">
+                                Set Order:
+                                <button onclick="sequenceArpeggio(this.innerText)" class="autoList">Up</button>
+                                <button onclick="sequenceArpeggio(this.innerText)" class="autoList">Down</button>
+                                <button onclick="sequenceArpeggio(this.innerText)" class="autoList">Converge</button>
+                                <button onclick="sequenceArpeggio(this.innerText)" class="autoList">Diverge</button>
+                                <button onclick="sequenceArpeggio(this.innerText)" class="autoList">Random</button>&nbsp;
+                                <input type="checkbox" id="repSeq"> LOOP
+                            </div>
+                    </div>
+                    <div class="sect"> CHORD FINDER</div>
+                    <div class="settings">
+                        <label for="searchFor">Search for: </label>
+                        <input type="text" id="searchFor" name="harmonicsList" value="1,1.1486,1.3195,1.5157,1.7411"> &nbsp;
+                        <label for="searchForTolerance"> Tolerance: ±</label>
+                        <input type="number" id="searchForTolerance" min="0" max="100" step="1" value="15"> ¢
+                        <div style="padding-top: 10px;">
+                            Auto Settings:
+                            <button onclick="autoSettingsHF(this.innerText)" class="autoList">Min</button>
+                            <button onclick="autoSettingsHF(this.innerText)" class="autoList">Maj</button>
+                            <button onclick="autoSettingsHF(this.innerText)" class="autoList">Dim</button>
+                            <button onclick="autoSettingsHF(this.innerText)" class="autoList">Aug</button>
+                            <button onclick="autoSettingsHF(this.innerText)" class="autoList">12EDO</button>
+                            <button onclick="autoSettingsHF(this.innerText)" class="autoList">5EDO</button> 
+                        </div>
+                    </div>
+
+                    <div class="sect"> SEQUENCE GENERATOR</div>
+                    <div class="settings">
+                        <label for="gOrder">Order </label>
+                        <input type="number" value="18" min="5" max="500" step="1" id="gOrder" oninput="generateSequence();"> <div id="showEls" style="display:inline">  17</div> &nbsp; <input type="radio" name="sequenceLength" checked oninput="generateSequence();">FULL <input type="radio" name="sequenceLength" oninput="generateSequence();">&divide;2 <input type="radio" name="sequenceLength" oninput="generateSequence();">&divide;4 &nbsp; Length: <span id="seqLshow">0</span> &nbsp; Index +<input id="indexPad" type="number" value="25" step="1"> &nbsp;<input type="checkbox" id="invseq"checked>INV  <button onclick="setInSeq();">SET</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="analysisMenu" style="display:none;">
+
+                <div class="panelz">
+                    <div class="sect">OCTAVE DENSITY</div>
+                    <div class="settings">
+                        Auto-Update: <input type="checkbox" id="matrix-auto" checked> &nbsp;Scale: <input type="radio" name="denscale" oninput="clearAcu();drawAcu();">LIN &nbsp;<input type="radio" name="denscale" checked onclick="clearAcu();drawAcu();">LOG &nbsp;
+                        <button onclick="clearAcu();drawAcu();">DRAW</button>
+                        <button onclick="clearAcu();">CLEAR</button>
+                        <br>
+                        <div id="rulergraph" style="height: 45px;background-color:#000022; margin-top:5px; border:1px solid #333;">
+                            <div id="acu-int" style="width:512px;height:20px; margin-top:12px; z-index:10;"></div>
+                        </div>
+                        <br>
+                    </div>
+                </div>
+
+                <div class="panelz">
+                    <div class="sect">SPIRAL SEGMENTS LENGTH</div>
+                    <div class="settings">
+                        Segments: <input type="number" value="20" min="5" max="100" step=1 id="segmentsL" onchange="drawGraph1()"> &nbsp;
+                        Bar Width(px): <input type="number" value="3" min="1" max="15" step=0.5 id="sbarWidth" onchange="drawGraph1()">
+                        <br>
+                        <canvas id="graph1" width=512 height=72 style="border:1px solid #333; margin-top:8px;"></canvas>
+                    </div>
+                </div>
+                <div class="panelz">
+                    <div class="sect">MULTI SPIRAL SEGMENTS LENGTH</div>
+                    <div class="settings">
+                        <div style="padding-bottom:10px;">
+                            Spiral Sides [ From: <input id="min-graph" type="number" value="0"> To: <input id="max-graph" type="number" value="10"> ] || Step: <input id="step-graph" type="number" value="0.1"> Segments: <input id="strings-graph" type="number" step="1" value="10">
+                            <br><br>
+                            Graphic Height:<input id="height-graph" type="number" value="1" step="0.1">
+                            
+                            <button onclick="drawtotal();">DRAW</button> <button onclick="clearDraw();">CLEAR</button>
+                        </div>
+                        <div id="len-comp-graph" style="width:512px;white-space: nowrap; overflow-x:scroll;">
+                        </div>
+                        <div style="border-top:1px solid #333; padding-top:5px;">
+                            Update Harp on Hover: <input id="draw-harp" type="checkbox" > | Reading: <span id="shownumber">N</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panelz">
+                    <div class="sect">SCALE OUTPUT</div>
+                    <div class="settings">
+                        Conversion Type: <input type="radio" name="exportType" checked>CENTS &nbsp;<input type="radio" name="exportType">QUICK &nbsp;<input type="radio" name="exportType"> RATIONAL APPROX: GCD Tolerance &epsi;=10^-<input type="number" value="6" min="1" max="20" id="epsilonS"><br><br>
+                        Scala .scl tuning file export: 
+                        <a id="saveScaleA" onclick="saveScala();"><button>Save As</button></a> <br>
+                        <!--samp id="scalafile"></samp-->
+                    </div>
+                </div>
+
+
+                
+            </div>
+
+        </div>
+
+        <!--div class="bot">
+            <div id="midikeysb">TEST</div>
+        </div-->
+    </div>
+
+</body>
+
+
+<!--main spiral-->
+<script>
+
+const synthMenu = document.getElementById('synthMenu');
+const analysisMenu = document.getElementById('analysisMenu');
+
+function toggleToolMenu(){
+    if(synthMenu.style.display == "block"){
+        synthMenu.style.display = "none";
+        analysisMenu.style.display = "block";
+    }
+    else {
+        synthMenu.style.display = "block";
+        analysisMenu.style.display = "none";
+    }
+}
+
+let canvas = document.getElementById('cvs'),
+    ctx = canvas.getContext('2d'),
+    guiFreq = document.getElementById('guiFreq'),
+    guiRat = document.getElementById('guiRat'),
+    guiStr = document.getElementById('guiStr'),
+    guiLen = document.getElementById('guiLen');
+
+
+function resetScale() { //strings and pitches are global, so when change the number of segments the scale breaks
+    for (let i = 0; i < stringsc.length; i++) {
+        stringsc.pop();
+        pitchesc.pop();
+    }
+}
+
+
+let stringsc = [];
+let pointsc = [];
+let anglesc = [];
+let tris = [];
+let scale;
+
+const segmentsCtrl = document.querySelector("#segments-ctrl");
+let segments = parseInt(segmentsCtrl.value);
+segmentsCtrl.addEventListener('change', function () {
+    segments = parseInt(this.value);
+    resetScale();
+    drawSpiralRect();
+    keyrangeCtrl.max = segments-21;
+});
+
+const initRadiCtrl = document.querySelector("#initRadi-ctrl");
+let initRadi = parseFloat(initRadiCtrl.value);
+initRadiCtrl.addEventListener('input', function () {
+    initRadi = parseFloat(this.value);
+    drawSpiralRect();
+});
+
+const sidesCtrl = document.querySelector("#sides-ctrl");
+let spiralSides = parseFloat(sidesCtrl.value);
+sidesCtrl.addEventListener('input', function () {
+    spiralSides = parseFloat(this.value);
+    resetScale();
+    drawSpiralRect();
+});
+
+const marginCtrl = document.querySelector("#margin-ctrl");
+let spiralMargin = parseFloat(marginCtrl.value);
+marginCtrl.addEventListener('input', function () {
+    spiralMargin = parseFloat(this.value);
+    resetScale();
+    drawSpiralRect();
+});
+
+const zoomCtrl = document.querySelector("#zoom-ctrl"); //zoom, size, scale.
+let spiralZoom = parseFloat(zoomCtrl.value);
+zoomCtrl.addEventListener('input', function () {
+    spiralZoom = parseFloat(this.value);
+    drawSpiralRect();
+});
+
+
+function calcSpiral(){
+    pointsc = [];   stringsc = [];
+    anglesc = [];
+
+    let radius = 0;
+    let angle = 0;    
+
+    for (let n = -1; n <= segments; n++) {
+
+        if(n==-1)radius+=initRadi*1;
+        let x = radius * Math.cos(angle);
+        let y = radius * Math.sin(angle);
+
+        if(n>-1){
+            radius += 1 ; //each next circle size//
+            radius *= spiralMargin; //margin, expansion, growth
+            pointsc[n] = [x, y]; //or canvas width/height
+            angle += (Math.PI * 2) / spiralSides;
+            //tris[n-1]=[x,y,0,0,0,0];
+            anglesc[n]=angle*(180/Math.PI);
+        }      
+        
+        if (n > 0) {// n-1 dont exists at n=0
+            let x1, x2, y1, y2;
+            x1 = pointsc[n - 1][0];
+            x2 = pointsc[n][0];
+            y1 = pointsc[n - 1][1];
+            y2 = pointsc[n][1];
+            let a = distance(x1,x2,y1,y2);
+            stringsc[n - 1] = a;
+        }
+    }
+}
+
+function distance(x1,x2,y1,y2){
+    return Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+}
+
+function calctris(){
+    let x1,y1, x2,y2, x3 = 0, y3 = 0;
+    tris=[];
+
+    for(let i = 0;i <pointsc.length-1; i++){
+        
+        x1 = pointsc[i][0];
+        y1 = pointsc[i][1];
+        x2 = pointsc[i+1][0];
+        y2 = pointsc[i+1][1];
+
+        let a = distance(x1,x2,y1,y2);
+        let b = distance(x1,x3,y1,y3);
+        let c = distance(x2,x3,y2,y3);
+
+        let aa, ab, ac;
+        aa = Math.acos((a*a+c*c-b*b)/(2*a*c))*(180/Math.PI);
+        ab = Math.acos((a*a+b*b-c*c)/(2*a*b))*(180/Math.PI);
+        ac = Math.acos((b*b+c*c-a*a)/(2*b*c))*(180/Math.PI);
+
+        tris[i]=[x1,y1,x2,y2,x3,y3,aa,ab,ac];
+    }
+}
+
+
+const minCtrl = document.querySelector("#min-pitch"); 
+let minf = parseFloat(minCtrl.value);
+minCtrl.addEventListener('input', function () {
+    minf = parseFloat(this.value);
+    calcPitches();
+});
+const maxCtrl = document.querySelector("#max-pitch");
+let maxf = parseFloat(maxCtrl.value);
+maxCtrl.addEventListener('input', function () {
+    maxf = parseFloat(this.value);
+    calcPitches();
+});
+
+let ali = 1;
+
+let pitchesc = [];
+
+function calcPitches(){
+    pitchesc = [];
+    if(stringsc.length>0){
+        let sf = stringsc[0];
+        let sl = stringsc[stringsc.length-1];
+
+        for(let i =0;i<stringsc.length;i++){
+            if(ali==0){
+                pitchesc[i] = sl/stringsc[i] * minf;
+            }else{
+                pitchesc[i] = maxf * (sf/stringsc[i]);
+            }
+        }
+        minCtrl.value = pitchesc[pitchesc.length-1];
+        maxCtrl.value = pitchesc[0];
+    }
+    scale = [];//a normalized scale version
+    for (let n = stringsc.length-1; n >= 0; n--) {
+        scale[n] = ((pitchesc[n]) / (pitchesc[segments - 1]));//
+    }
+}
+
+
+
+
+let cbqCtrl = document.getElementById('color-by-equave');
+let cbq = cbqCtrl.checked;
+cbqCtrl.addEventListener('input', function (){
+    cbq = this.checked;
+    drawSpiralRect();
+});
+
+let equave = 2;
+
+let pwmCtrl = document.getElementById('playWithMouse');
+let pwm = pwmCtrl.checked;
+pwmCtrl.addEventListener('input', function (){
+    pwm = this.checked;
+});
+
+function drawStrings(){
+    if (document.querySelector(".string")) {
+        let q = document.querySelectorAll(".string");
+        for (let i = 0; i < q.length; i++) {
+            q[i].remove();
+        }
+    }
+    for(let n = 0; n<stringsc.length; n++){
+        let x1, y1;
+            x1 = pointsc[n][0]*spiralZoom+256;
+            y1 = pointsc[n][1]*spiralZoom+256;
+            createDiv(x1, y1, n, stringsc[n]*spiralZoom,anglesc[n]+tris[n][6]);
+    }
+}
+
+
+function drawRest() {
+    let z = spiralZoom;
+    ctx.clearRect(0,0,512,512);
+    ctx.beginPath();
+    ctx.lineWidth = 1;
+    let s = Math.round(spiralSides)
+    let es = s == spiralSides ? 2 : 1;
+    ctx.strokeStyle = getColorW();
+    for (let i = 0; i < stringsc.length - Math.floor(spiralSides); i++) {
+        ctx.moveTo(pointsc[i][0]*z + 256, pointsc[i][1]*z + 256);
+        ctx.lineTo(pointsc[i + s][0]*z * es + 256, pointsc[i + s][1] *z* es + 256);
+        
+    }
+    ctx.stroke();
+}
+
+const sweb = document.getElementById('sweb');
+
+function createDiv(x, y, n, d, a) {
+    let sid = Math.round(spiralSides);
+    
+    let box = document.createElement("div");
+    box.className = "string";
+    //box.id = "s"+n;
+    box.style.position = "absolute";
+    box.style.transformOrigin = "0% 0% 0";
+    box.style.transform = "rotate(" + a + "deg)"
+    box.style.left = x + "px";
+    box.style.top = y + "px";
+    box.style.width = d + "px";
+
+    box.style.height = "4px";
+    box.style.backgroundColor = "none";
+    
+    box.onmouseenter = function () {
+        if(pwm){
+            noteAction(n,0)
+        }
+    };
+    box.onclick = function () {
+        playHarmonicSequence(n);
+    };
+
+    sweb.appendChild(box);
+
+    let webs = document.createElement('div');
+    webs.id = "s"+n;
+    box.appendChild(webs);
+    
+    webs.className = "webs";
+
+    if(cbq){
+        let colorv = Math.log2(stringsc[n]/stringsc[0])%1;
+        webs.style.borderColor = "hsl("+colorv*360+",100%,50%)";//es;
+    }
+    else{
+        webs.style.borderColor = getColor();
+    }
+
+}
+
+const w = document.getElementById('space');
+let eq = 2;
+const rulerEqCtrl = document.getElementById('rulerMark');
+rulerEqCtrl.addEventListener('change', function () {
+    eq = parseFloat(this.value);
+    drawSpace();
+});
+
+function drawSpace(){
+    clearDivsX('space-mark');
+    let v = 492/(Math.log(stringsc[stringsc.length-1]/stringsc[0]));
+    for(let i =0;i<stringsc.length;i++){
+        let string = document.createElement('div');
+        string.id = "m"+(i);
+        string.className = "space-mark";
+        string.style.right = Math.log(stringsc[i]/stringsc[0])*v+"px";
+            if(cbq){
+                let colorv = Math.log2(stringsc[i]/stringsc[0])%1;
+                string.style.backgroundColor = "hsl("+colorv*360+",100%,50%)";//es;
+            }
+            else{
+                string.style.backgroundColor = getColor();
+            }
+        //string.style.backgroundColor = getColor();
+        string.onmouseenter = function () {
+            noteAction(i,0);
+        };
+        w.appendChild(string);
+    }
+
+    let x = 1;
+    
+    while (x<stringsc[stringsc.length-1]/stringsc[0]){
+        let string = document.createElement('div');
+        string.className = "space-mark";
+        string.style.position = "absolute"
+        if(ali==0){
+            string.style.right = 492 - Math.log(x)*v+"px";
+        }else{
+            string.style.right = Math.log(x)*v+"px";
+        }
+        string.style.top = "-10px";
+        string.style.backgroundColor = "#960";
+        w.appendChild(string);
+        x*=eq;
+    }
+}
+
+function clearDivsX(x){
+    if (document.querySelector("."+x+"")) {
+        let q = document.querySelectorAll("."+x+"");
+        for (let i = 0; i < q.length; i++) {
+            q[i].remove();
+        }
+    }
+}
+
+
+
+
+
+function drawSpiralRect(){
+    resetScale();
+    calcSpiral();
+    calctris();
+    calcPitches();
+
+    drawStrings();
+    drawRest();
+    drawSpace();
+
+    //drawcalc();
+    drawGraph1();
+    if(autoUpdate){
+        clearAcu();
+        drawAcu();
+    }
+}
+
+
+
+
+
+function noteAction(n,ins){
+    playVoice(n, pitchesc[n], 1, ins);
+    stopVoice(n);
+    guiStr.innerHTML = "N: " + (parseFloat(n));
+    guiLen.innerHTML = "L: " + stringsc[n].toFixed(5);
+    guiFreq.innerHTML = "F: " + pitchesc[n].toFixed(5) + "Hz";
+    guiRat.innerHTML = "R: " + scale[n].toFixed(5);
+
+    light("s"+(n),"1",n);
+    light("m"+(n),"2",n);
+}
+
+
+function light(id,t,n) {
+    let el = document.getElementById(id);
+    switch(t){
+        case "1":
+            el.style.borderColor = "#fff";
+            setTimeout(reset1, 100);
+            function reset1() {
+                el.style.borderColor = getColor(n);
+            }
+            break;
+        case "2":
+            el.style.backgroundColor = "#fff";
+            setTimeout(reset2, 100);
+            function reset2() {
+                el.style.backgroundColor = getColor(n);
+            }
+            break;
+    }
+   
+}
+
+function getColor(id) {
+    let es;
+    if(cbq){
+        let colorv = Math.log2(stringsc[id]/stringsc[0])%1;
+        es = "hsl("+colorv*360+",100%,50%)";
+    }else{
+        let ss = Math.round(spiralSides);
+        es = spiralSides == ss ? "#21ae6d" : "#d91e64";
+    }
+    
+    return es;
+}
+
+function getColorW() {
+    let es;
+    let ss = Math.round(spiralSides);
+    if(cbq){
+        es = spiralSides == ss ? "#434" : "#545";
+    }else{
+        es = spiralSides == ss ? "#21ae6d" : "#d91e64";
+    }
+    return es;
+}
+
+function GetTrueOne(rname){
+    let options = document.getElementsByName(rname);
+    let t;
+    for (t=0; t < options.length ; t++){
+        if(options[t].checked==true){
+            return t;
+        }
+    }
+}
+
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+<!--main audio-->
+<script>
+
+let audioCtx, masterGain;
+
+document.getElementById('startBtn').addEventListener('click', () => { initAudio(); drawSpiralRect(); document.getElementById('startBtn').style.display='none';
+document.getElementById('shadowbg').style.display='none';
+ });
+
+function initAudio() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.connect(audioCtx.destination);
+    //fixed delay nodes
+    initKMdelay();
+    initSdelay();
+
+    playOrder([13,15,20,23,31,41,47,54,62,71,72,82,94,95], false);
+}
+
+
+
+const masterCtrl = document.getElementById('volume-ctrl');
+let master = parseFloat(masterCtrl.value);
+masterCtrl.addEventListener('change', ()=>{
+    master = parseFloat(masterCtrl.value);
+});
+
+//////////////////////////////////////////////////
+/////////////////////////////////////////////////
+
+const vol1Ctrl = document.getElementById('vol1-ctrl');
+let vol1 = parseFloat(vol1Ctrl.value);
+vol1Ctrl.addEventListener('change', ()=>{
+    vol1 = parseFloat(vol1Ctrl.value);
+});
+
+//////
+
+const kmAttackCtrl = document.querySelector('#km-attack-ctrl');
+let kmAttackTime = parseFloat(kmAttackCtrl.value);
+kmAttackCtrl.addEventListener('input', function () {
+    kmAttackTime = parseFloat(this.value);
+});
+
+const kmReleaseCtrl = document.querySelector('#km-release-ctrl');
+let kmReleaseTime = parseFloat(kmReleaseCtrl.value);
+kmReleaseCtrl.addEventListener('input', function () {
+    kmReleaseTime = parseFloat(this.value);
+});
+
+const kmNoteLengthCtrl = document.querySelector('#km-note-length-ctrl');
+let kmNoteLength = parseFloat(kmNoteLengthCtrl.value);
+kmNoteLengthCtrl.addEventListener('input', function () {
+    kmNoteLength = parseFloat(this.value);
+});
+
+//////
+  
+const kmVibratoAmountCtrl = document.querySelector('#km-vibrato-amount-ctrl');
+let kmVibratoAmount = parseFloat(kmVibratoAmountCtrl.value);
+kmVibratoAmountCtrl.addEventListener('input', function () {
+    kmVibratoAmount = parseFloat(this.value);
+});
+
+const kmVibratoSpeedCtrl = document.querySelector('#km-vibrato-speed-ctrl');
+let kmVibratoSpeed = parseFloat(kmVibratoSpeedCtrl.value);
+kmVibratoSpeedCtrl.addEventListener('input', function () {
+    kmVibratoSpeed = parseFloat(this.value);
+});
+
+const kmVibratoOnOffCtrl = document.querySelector('#km-vibrato-onoff-ctrl');
+let kmVibratoOnOff = kmVibratoOnOffCtrl.checked || false;
+kmVibratoOnOffCtrl.addEventListener('input', function () {
+    kmVibratoOnOff = this.checked;
+});
+
+//////
+
+const kmDelayAmountCtrl = document.querySelector('#km-delay-amount-ctrl');
+kmDelayAmountCtrl.addEventListener('input', function () {
+    kmDelayAmountGain.gain.value = parseFloat(this.value);
+});
+
+const kmDelayTimeCtrl = document.querySelector('#km-delay-time-ctrl');
+kmDelayTimeCtrl.addEventListener('input', function () {
+    kmDelay.delayTime.value = parseFloat(this.value);
+});
+
+const kmFeedbackCtrl = document.querySelector('#km-feedback-ctrl');
+kmFeedbackCtrl.addEventListener('input', function () {
+    kmFeedback.gain.value = parseFloat(this.value);
+});
+
+const kmDelayOnOffCtrl = document.querySelector('#km-delay-onoff-ctrl');
+kmDelayOnOffCtrl.addEventListener('change', function () {
+    kmDelayOnOff = this.checked;
+});
+
+let kmDelay;
+let kmFeedback;
+let kmDelayAmountGain;
+let kmDelayOnOff = kmDelayOnOffCtrl.checked;
+
+function initKMdelay(){
+    kmDelay = audioCtx.createDelay();
+    kmFeedback = audioCtx.createGain();
+    kmDelayAmountGain = audioCtx.createGain();
+
+    kmDelayAmountGain.connect(kmDelay);
+    kmDelay.connect(kmFeedback);
+    kmFeedback.connect(kmDelay);
+    kmDelay.connect(masterGain);
+
+    kmDelay.delayTime.value = parseFloat(kmDelayTimeCtrl.value);
+    kmFeedback.gain.value = parseFloat(kmFeedbackCtrl.value)
+    kmDelayAmountGain.gain.value = parseFloat(kmDelayAmountCtrl.value);
+}
+
+/////////////////////////////////////////////////////////////
+
+const vol2Ctrl = document.getElementById('vol2-ctrl');
+let vol2 = parseFloat(vol2Ctrl.value);
+vol2Ctrl.addEventListener('change', ()=>{
+    vol2 = parseFloat(vol2Ctrl.value);
+});
+
+//////
+
+const sAttackCtrl = document.querySelector('#s-attack-ctrl');
+let sAttackTime = parseFloat(sAttackCtrl.value);
+sAttackCtrl.addEventListener('input', function () {
+    sAttackTime = parseFloat(this.value);
+});
+
+const sReleaseCtrl = document.querySelector('#s-release-ctrl');
+let sReleaseTime = parseFloat(sReleaseCtrl.value);
+sReleaseCtrl.addEventListener('input', function () {
+    sReleaseTime = parseFloat(this.value);
+});
+
+const sNoteLengthCtrl = document.querySelector('#s-note-length-ctrl');
+let sNoteLength = parseFloat(sNoteLengthCtrl.value);
+sNoteLengthCtrl.addEventListener('input', function () {
+    sNoteLength = parseFloat(this.value);
+});
+
+//////////
+  
+const sVibratoAmountCtrl = document.querySelector('#s-vibrato-amount-ctrl');
+let sVibratoAmount = parseFloat(sVibratoAmountCtrl.value);
+sVibratoAmountCtrl.addEventListener('input', function () {
+    sVibratoAmount = parseFloat(this.value);
+});
+
+const sVibratoSpeedCtrl = document.querySelector('#s-vibrato-speed-ctrl');
+let sVibratoSpeed = parseFloat(sVibratoSpeedCtrl.value);
+sVibratoSpeedCtrl.addEventListener('input', function () {
+    sVibratoSpeed = parseFloat(this.value);
+});
+
+const sVibratoOnOffCtrl = document.querySelector('#s-vibrato-onoff-ctrl');
+let sVibratoOnOff = sVibratoOnOffCtrl.checked;
+sVibratoOnOffCtrl.addEventListener('input', function () {
+    sVibratoOnOff = this.checked;
+});
+
+///////////
+
+const sDelayAmountCtrl = document.querySelector('#s-delay-amount-ctrl');
+sDelayAmountCtrl.addEventListener('input', function () {
+    sDelayAmountGain.gain.value = parseFloat(this.value);
+});
+
+const sDelayTimeCtrl = document.querySelector('#s-delay-time-ctrl');
+sDelayTimeCtrl.addEventListener('input', function () {
+    sDelay.delayTime.value = parseFloat(this.value);
+});
+
+const sFeedbackCtrl = document.querySelector('#s-feedback-ctrl');
+sFeedbackCtrl.addEventListener('input', function () {
+    sFeedback.gain.value = parseFloat(this.value);
+});
+
+const sDelayOnOffCtrl = document.querySelector('#s-delay-onoff-ctrl');
+sDelayOnOffCtrl.addEventListener('change', function () {
+    sDelayOnOff = this.checked;
+});
+
+let sDelay;
+let sFeedback;
+let sDelayAmountGain;
+let sDelayOnOff = sDelayOnOffCtrl.checked;
+
+function initSdelay(){
+    sDelay = audioCtx.createDelay();
+    sFeedback = audioCtx.createGain();
+    sDelayAmountGain = audioCtx.createGain();
+
+    sDelayAmountGain.connect(sDelay);
+    sDelay.connect(sFeedback);
+    sFeedback.connect(sDelay);
+    sDelay.connect(masterGain);
+
+    sDelay.delayTime.value = parseFloat(sDelayTimeCtrl.value);
+    sFeedback.gain.value = parseFloat(sFeedbackCtrl.value);
+    sDelayAmountGain.gain.value = parseFloat(sDelayAmountCtrl.value);
+}
+
+
+//////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////  
+
+
+
+let kminstSlot = GetTrueOne('waveform');
+let sinstSlot = GetTrueOne('s-waveform');
+
+function updateInstSlot(){
+    kminstSlot = GetTrueOne('waveform');
+    sinstSlot = GetTrueOne('s-waveform');
+}
+
+let rel = 0;
+    
+function playVoice(id, freq, velocityScale = 1, ins) {
+    if (!audioCtx || activeVoices.has(id)) return;
+
+    let vmaster = master*velocityScale*.25;
+
+    const voiceGain = audioCtx.createGain();
+    voiceGain.gain.setValueAtTime(0, audioCtx.currentTime);
+
+    let sus, nl, att;
+    let viba, vibs,viboo;
+    let del, deloo;
+    let inst; let vol;
+
+    switch(ins){
+        case 0:
+            vol = vol1;
+            nl = kmNoteLength;
+            att = kmAttackTime;
+            rel = kmReleaseTime;
+            viba = kmVibratoAmount;
+            vibs = kmVibratoSpeed;
+            viboo = kmVibratoOnOff;
+            del = kmDelayAmountGain;
+            deloo = kmDelayOnOff
+            inst = kminstSlot;
+        break;
+        case 1:
+            vol = vol2;
+            nl = sNoteLength;
+            att = sAttackTime;
+            rel = sReleaseTime;
+            viba = sVibratoAmount;
+            vibs = sVibratoSpeed;
+            viboo = sVibratoOnOff;
+            del = sDelayAmountGain;
+            deloo = sDelayOnOff;
+            inst = sinstSlot;
+        break;
+    }
+
+    switch(inst){//at least this gettrueone show be outside
+        case 0:
+            var osc = audioCtx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            break;
+        case 1:
+            var osc = audioCtx.createOscillator();
+            osc.type = "square";
+            osc.frequency.value = freq ;
+            break;
+        case 2:
+            var osc = audioCtx.createOscillator();
+            osc.type = "triangle";
+            osc.frequency.value = freq ;
+            break;
+        case 3:
+            var osc = audioCtx.createOscillator();
+            osc.type = "sawtooth";
+            osc.frequency.value = freq ;
+            break;
+        case 4: 
+            var osc = gSS.CreateOscillator(freq);
+            /*var osc = audioCtx.createOscillator();//tests
+            osc.frequency.value = freq ;
+            var wave = audioCtx.createPeriodicWave(real, imag);
+            osc.setPeriodicWave(wave);*/
+            break;
+        case 5:
+            var osc = gNA.CreateOscillator(freq);
+            break;
+        case 6:
+            var osc = createWebTimbre().CreateOscillator(freq);
+            break;
+    }
+
+    if(viboo==true){
+        let lfoGain = audioCtx.createGain();
+        lfoGain.gain.setValueAtTime(viba, 0);
+        lfoGain.connect(osc.frequency)
+
+        let lfo = audioCtx.createOscillator();
+        lfo.frequency.setValueAtTime(vibs, 0);
+        lfo.start(0);
+        lfo.stop(audioCtx.currentTime + rel + nl);
+        lfo.connect(lfoGain);
+    }
+
+    const fOsc = osc;
+    const fOscGain = audioCtx.createGain();
+
+    fOscGain.gain.value = vol;//ayayay
+
+    osc.connect(fOscGain);
+    fOscGain.connect(voiceGain);
+    osc.start(audioCtx.currentTime);
+    
+    const oscillators = [];
+    oscillators.push([osc,0,fOscGain,nl]);
+
+    if(deloo==true) voiceGain.connect(del);
+    
+    voiceGain.connect(masterGain);
+    voiceGain.gain.linearRampToValueAtTime(vmaster, audioCtx.currentTime + att);
+    activeVoices.set(id, { voiceGain, oscillators });
+
+}
+    
+function stopVoice(id) {
+    if (!activeVoices.has(id)) return;
+    const { voiceGain, oscillators } = activeVoices.get(id);
+
+    const now = audioCtx.currentTime;// ???
+
+    oscillators.forEach(o => {
+        o[2].gain.cancelScheduledValues(now);
+        //o[2].gain.setValueAtTime(o[2].gain.value, now);
+        
+        o[2].gain.setValueAtTime(o[2].gain.value,   now + o[3] );
+        o[2].gain.linearRampToValueAtTime(0.0001, now + ( o[3] +rel ) );
+
+        o[0].stop(now+ ( o[3] + rel ) + 0.05);
+        o[0].onended = () => { o[0].disconnect();};
+    });
+    activeVoices.delete(id);
+    //document.querySelector(`[data-key="${key}"]`).classList.remove('active');
+}
+    
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+//synth gens, the webtimbre its a rare sound! most fun to listen while triggering something on the sequencer and modifying the spiral live
+
+let gNA = new PeriodicWaveInstrument(
+    WaveTableGeneratorFromHarmonics([
+        //amp  freq mult    bandw
+        [1, 1, 20],
+        [0.5, 8, 15],
+        [0.25, 16, 15],
+        [0.0125, 32, 15],
+        [0.006125, 48, 15]
+    ], 1, 8192), 0.2
+);
+
+function createWebTimbre(){
+    let gTT = new PeriodicWaveInstrument(
+        WaveTableGeneratorFromHarmonics(
+            //amplitude  freq multiplier    bandwidth
+            getWebHarmonics()
+        , 1, 8192), 0.2
+    );
+    function getWebHarmonics(){
+        let harms = [];
+        for(let i=1;i<=segments;i++){
+            //scale[segments]
+            harms.push([(1/i), scale[segments-i],1 ]);
+        }
+        return harms;
+    }
+    return gTT;
+}
+
+let gSS = new PeriodicWaveInstrument(
+    CreateWaveTablesFromFormants([
+        [500, 0.005, 1],
+        [900, 0.0013, 1],
+        [2100, 0.0005, 1],
+        [3700, 0.00033, 1],
+        [4700, 0.00025, 1]
+    ], 64, 1, 50, 1, 16384), 0.1);
+
+let gTT = new PeriodicWaveInstrument(
+    CreateWaveTablesFromFormants([
+        [500, 0.005, 1],
+        [900, 0.0013, 1],
+        [2100, 0.0005, 1],
+        [3700, 0.00033, 1],
+        [4700, 0.00025, 1]
+    ], 64, 1, 50, 1, 16384), 0.1);
+
+function CreateWaveTablesFromFormants(formants, numHarmonics, 
+harmonicAttenuationPower, bandwidth, bandwidthScale, tableSize) {
+    return function (freq) {
+        let ampls = new Float32Array(tableSize);
+        for (let i = 1; i <= numHarmonics; i++) {
+            let ifreq = i * freq;
+            let amplitude = 0;
+            for (let f = 0; f < formants.length; f++) {
+                let formant = formants[f];
+                let x = (ifreq - formant[0]) * formant[1];
+                amplitude += formant[2] * Math.exp(-x * x);
+            }
+            amplitude /= Math.pow(i, harmonicAttenuationPower);
+            AddSineHarmonicGauss(ampls, freq / 4 / 16384,
+                i, bandwidthScale, amplitude, bandwidth);
+        }
+        return GenerateWaveWithRandomPhases(ampls);
+    };
+}
+
+function WaveTableGeneratorFromHarmonics(harmonics, bandwidthScale, tableSize) {
+    return function (freq) {
+        let ampls = new Float32Array(tableSize);
+        let len = harmonics.length;
+        for (let i = 0; i < len; i++) {
+            let harm = harmonics[i];
+            AddSineHarmonicGauss(ampls, freq / 4 / 16384,
+                harm[1], bandwidthScale, harm[0], harm[2]);
+        }
+        return GenerateWaveWithRandomPhases(ampls);
+    };
+}
+
+function PeriodicWaveInstrument(waveGenerator, volume) {
+    //this.ADSR = adsr;
+    this.Volume = volume || 1;
+    let waveNoteCache = [];
+    this.CreateOscillator = function (freq) {
+        if (!waveNoteCache[freq]) waveNoteCache[freq] = waveGenerator(freq);
+        let osc = audioCtx.createOscillator();
+        let wave = waveNoteCache[freq];
+        osc.frequency.value = 2 * 16384 / wave.length;
+        osc.setPeriodicWave(wave);
+        return osc;
+    };
+}
+
+let gSineTable = function () {
+    let tableLen = 32768;
+    let table = new Float32Array(tableLen);
+    let PI2_len = 2 * Math.PI / tableLen;
+    for (let i = 0; i < tableLen; i++)
+        table[i] = Math.sin(i * PI2_len);
+    return table;
+}();
+
+function AddSineHarmonicGauss(dstAmpls, freqSampleRateRatio,
+    harmFreqMultiplier, harmBandwidthScale, amplitude, bandwidthCents) {
+    let bwi = (Math.pow(2, bandwidthCents / 1200 - 1) - 0.5) * freqSampleRateRatio;
+    bwi *= Math.pow(harmFreqMultiplier, harmBandwidthScale);
+    let rw = -freqSampleRateRatio * harmFreqMultiplier / bwi;
+    let rdw = 1.0 / (dstAmpls.length * 2 * bwi);
+
+    let startIndex = 0, endIndex = dstAmpls.length;
+
+    let range = 2;
+    if (rdw > 1) range = 3 * rdw;
+    if (-range > rw) {
+        startIndex = Math.round((-range - rw) / rdw);
+        rw += startIndex * rdw;
+    }
+    if (rw < range) endIndex = startIndex + Math.max(10, Math.round((range - rw) / rdw));
+
+    let ampl = amplitude / bwi;
+    for (let i = startIndex; i < endIndex; i++) {
+        dstAmpls[i] += ampl * Math.exp(-rw * rw);
+        rw += rdw;
+    }
+}
+
+let gSeed = 666;
+
+function GenerateWaveWithRandomPhases(ampls) {
+    let len = ampls.length;
+    let tableLen = gSineTable.length, tableMask = tableLen - 1;
+    let real = new Float32Array(len);
+    let imag = new Float32Array(len);
+    let seed = gSeed;
+    for (let i = 0; i < len; i++) {
+        seed = (seed * 16807) & 0xFFFFFFFF;
+        real[i] = ampls[i] * gSineTable[(seed + tableLen / 4) & tableMask];
+        imag[i] = ampls[i] * gSineTable[seed & tableMask];
+    }
+    gSeed = seed;
+    let result = audioCtx.createPeriodicWave(real, imag, { disableNormalization: false });
+    result.length = len;
+    return result;
+}
+
+
+</script>
+
+
+
+<!--midi/pc keys-->
+<script>
+
+function getMIDI(){
+    if (navigator.requestMIDIAccess) {
+        navigator.requestMIDIAccess().then(onMIDISuccess, () => {
+            document.getElementById('midiStatus').innerText = "MIDI: Access Denied";
+        });
+    }
+}
+getMIDI();
+
+function onMIDISuccess(midiAccess) {
+    const status = document.getElementById('midiStatus');
+    const inputs = midiAccess.inputs.values();
+    let deviceCount = 0;
+    for (let input of inputs) {
+        input.onmidimessage = handleMIDIMessage;
+        deviceCount++;
+    }
+    status.innerText = deviceCount > 0 ? `MIDI: ${deviceCount} device ready` : "MIDI: No devices found";
+}
+
+function handleMIDIMessage(msg) {
+    const [command, note, velocity] = msg.data;
+    if (command === 144 && velocity > 0) {
+        let eh = 69-Math.round(segments/2);
+        noteAction(128-(note+eh),0);
+        console.log(note)
+    }
+}
+
+const activeVoices = new Map();
+
+const kbMap = { 'q':0, 'w':1, 'e':2, 'r':3, 't':4, 'y':5, 'u':6,
+                'a':7, 's':8, 'd':9, 'f':10, 'g':11, 'h':12, 'j':13,
+                'z':14, 'x':15, 'c':16, 'v':17, 'b':18, 'n':19, 'm':20                
+            };
+
+let notplay=true;//not usedhere
+
+const keyrangeCtrl = document.getElementById('keyrange');
+let keyrange = parseInt(keyrangeCtrl.value);
+keyrangeCtrl.addEventListener('change', function() {
+    keyrange = parseInt(this.value);
+})
+
+// pc keys //x keydown
+window.addEventListener('keydown', e => {
+    if(notplay){
+    const k = e.key.toLowerCase();
+    if (kbMap.hasOwnProperty(k)) {
+        noteAction(kbMap[k]+keyrange,0);
+    }
+    }
+});
+
+/*//fixed note lenght so
+window.addEventListener('keyup', e => {
+    if(notplay){
+    const k = e.key.toLowerCase();
+    if (kbMap.hasOwnProperty(k)) {
+        
+    }
+}
+});*/
+
+</script>
+
+
+<!-- sequencer-->
+<script>
+
+function inputRead() {
+    const intervals = document.getElementById('searchFor').value.replace(/[^0-9,.]+/g, "").split(',').filter(s => s !== '');
+    return intervals;
+}
+
+function inputReadSeq() {
+    const steps = document.getElementById("sequence").value.replace(/[^0-9,]+/g, "").split(',').filter(s => s !== '');
+    return steps;
+}
+
+
+let timer;
+
+
+function playOrder(s, l) {
+    let notes = pitchesc;
+    let cnote = 0;
+    let speed = parseFloat(document.getElementById('seqSpeed').value);
+    let loop = l || document.getElementById('repSeq').checked;
+    timer = setInterval( play,speed );
+    let seq = s || inputReadSeq();
+
+    function play() {
+        let x = seq[cnote % seq.length];
+        if(x!="x")noteAction(x,1)
+        cnote++;
+        if(cnote==seq.length) {
+            if(!loop) stopSounds  ();
+        }
+    }
+}
+
+function stopSounds() {
+    window.clearInterval(timer);
+}
+
+
+
+function playHarmonicSequence(id) {
+    let closed = getClosedOctave();
+    let searchFor = inputRead();
+    let harmonicsList = [];
+    (function(){
+        for(x of searchFor){
+            //let v = closed[id]*x;
+            let v = (closed[id]+Math.log2(x))%1;
+            harmonicsList.push(v);
+        }
+    })();
+    let tol = parseFloat(document.getElementById('searchForTolerance').value);
+    let sequenceList = [];
+    for (let i = 0; i < closed.length; i++) {
+        for (let h = 0; h < harmonicsList.length; h++) {
+            if (Math.abs(closed[i] - harmonicsList[h])*1200 <= tol) {
+                sequenceList.push(i);
+            }
+        }
+    }
+    stopSounds();
+    playOrder(sequenceList);
+    document.getElementById('sequence').value = sequenceList;
+}
+
+function getClosedOctave() {
+    let set = [...scale]
+    let fold = [];
+
+    for(let s =0;s<set.length;s++){
+        fold[s]= (Math.log2(set[s])%1);
+    }
+    /*for (let c = 0; c < set.length; c++) {
+        if (set[c] > 2) {
+            while (set[c] > 2) {
+                set[c] /= 2;
+            }
+        }
+        else if (set[c] < 1) {
+            while (set[c] < 1) {
+                set[c] *= 2;
+            }
+        }
+    }
+    return set;*/
+    return fold;
+}
+
+
+function sequenceArpeggio(s){
+    let d = inputReadSeq();
+    let dh = document.getElementById('sequence');
+    let so = document.getElementById('sorder');
+    switch(s){
+        case "Up":
+            d.sort(function(a, b){return b - a});
+            dh.value = d;
+            break;
+        case "Down":
+            d.sort(function(a, b){return a - b});
+            dh.value = d;
+            break;
+        case "Converge":
+            dh.value = converge(d.sort(function(a, b){return  a - b}));
+            break;
+        case "Diverge":
+            dh.value = converge(d.sort(function(a, b){return  b - a}));
+            break;
+        case "Random":
+            dh.value = random(d);
+            break;
+    }
+        function converge(c){
+            let nd = [];
+            let h = c;
+            let i = c.length;
+            while(i>0){
+                nd.push(h.pop());
+                i--;
+                if(i>0){
+                    nd.push(h.shift());
+                    i--;
+                }
+            }
+            return nd;
+        }
+
+        function diverge(c){
+            let k = converge(c);
+            let n = [];
+            for(let i =0;i<k.length;i++){
+                n[i] = k.pop();
+            }
+            return n;
+        }
+
+        function random(c){
+            let a = c.length;
+            let n = [];
+            for(let i=0;i<a;i++){
+                let r = Math.random();
+                if(r>=.5){
+                    n.push(c.pop());
+                }
+                if(r<.5) {
+                    n.push(c.shift());
+                }
+            }
+            return n;
+        }
+}
+
+    function autoSettingsHF(s){
+        let d = document.getElementById('searchFor');
+        switch(s){
+            case "Min":
+                d.value = "1, 1.166, 1.5";
+                break;
+            case "Maj":
+                d.value = "1, 1.25, 1.5";
+                break;
+            case "Dim":
+                d.value = "1, 1.18920, 1.41421, 1.68179";
+                break;
+            case "Aug":
+                d.value = "1,1.25992,1.58740";
+                break;
+            case "12EDO":
+                d.value = "1.05946,1.12246,1.18920,1.25992,1.33483,1.41421,1.49830,1.58740,1.68179,1.78179,1.88774,2";
+                break;
+            case "5EDO":
+                d.value = "1,1.14869,1.31950,1.51571,1.74110";
+                break;
+        }
+    }
+
+
+
+
+//generator
+
+function gcd(a, b) {
+    while (b != 0) {
+        let temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+
+function elementOrder(a, n) {
+    if (gcd(a, n) !== 1) return 0; // a must be coprime with n
+    let order = 1;
+    let power = a % n;
+    while (power !== 1) {
+        power = (power * a) % n;
+        order++;
+    }
+    return order;
+}
+
+// multiplicative group of integers modulo n
+function multiplicativeGroup(n) {
+    const group = [];
+    for (let i = 1; i < n; i++) {
+        if (gcd(i, n) === 1) {
+            group.push(i);
+        }
+    }
+    return group;
+}
+
+function eulerTotient(n) {
+    let result = n;
+    const factors = [...new Set(factorize(n))]; // Unique factors
+    for (let factor of factors) {
+        result *= (1 - 1 / factor);
+    }
+    return Math.round(result);
+}
+
+function factorize(n) {
+    const factors = [];
+    for (let i = 2; i <= Math.sqrt(n); i++) {
+        while (n % i === 0) {
+            factors.push(i);
+            n = n / i;
+        }
+    }
+    if (n > 1) {
+        factors.push(n);
+    }
+    return factors;
+}
+
+
+let sequenceG = [];
+
+function generateSequence(){
+
+    sequenceG = [];
+    let n = parseInt(document.getElementById('gOrder').value);
+    document.getElementById('showEls').innerHTML = eulerTotient(n);
+
+    const group = multiplicativeGroup(n);
+
+    let pad = parseInt(document.getElementById('indexPad').value);
+    let invs = document.getElementById('invseq').checked;
+    let size = GetTrueOne('sequenceLength');
+    let sequence = [];
+    let len = 0;
+
+    group.forEach(element => {
+        let randy = Math.random();
+        switch(size) {
+            case 0:
+                sequence.push(addSubGroup(element, elementOrder(element,n)))
+            break;
+            case 1:
+                if(randy<.5){
+                    sequence.push(addSubGroup(element, elementOrder(element,n)))
+                }
+            break;
+            case 2:
+                if(randy<.25){
+                    sequence.push(addSubGroup(element, elementOrder(element,n)))
+                }
+            break;
+        }
+        function addSubGroup(g, order){
+            let last = 1;
+            let subg = [];
+            for(let i = 0; i < order; i++){
+                last = (last*g)%n;
+                if(invs) subg.push((((n-last+pad))%segments));
+                else subg.push((((last+pad))%segments));
+                len++;
+            }
+            return subg;
+        }
+    });
+
+    document.getElementById('seqLshow').innerHTML = len;
+    sequenceG = sequence.toString();
+}
+
+function setInSeq(){
+    generateSequence();
+    document.getElementById('sequence').value = sequenceG;
+}
+
+setInSeq();
+
+
+
+
+</script>
+
+
+
+<!-- analysis scale etc-->
+<script>
+
+const graph1 = document.getElementById('graph1');
+const g1ctx = graph1.getContext('2d');
+
+function drawGraph1(){
+    let w = graph1.width;
+    let h = graph1.height;
+
+    let s = parseInt(document.getElementById('segmentsL').value);
+    let t = parseFloat(document.getElementById('sbarWidth').value);
+
+    g1ctx.clearRect(0, 0, w, h);
+    g1ctx.beginPath();
+    g1ctx.lineWidth = t;
+    if(!cbq) g1ctx.strokeStyle = getColor();
+    g1ctx.moveTo(0+t, 0);
+    let steps = w / s;
+    let maxh = h/stringsc[s-1];
+    g1ctx.stroke();
+
+    for(let i = 0;i<s;i++){
+        if(cbq) {
+            let colorv = Math.log2(stringsc[i]/stringsc[0])%1;
+            g1ctx.strokeStyle = "hsl("+colorv*360+",100%,50%)";
+        }
+        g1ctx.lineTo(i*steps+t,stringsc[i]*maxh);
+
+        g1ctx.stroke();
+        g1ctx.beginPath();
+        g1ctx.moveTo((i+1)*steps+t,0);
+
+    }
+
+    g1ctx.stroke();
+
+    g1ctx.lineWidth = 1;
+    g1ctx.strokeStyle = "#444";
+
+    let uni = stringsc[0]*maxh;
+    let x = uni;
+    while (uni<=72){
+
+        g1ctx.moveTo(0,uni);
+        g1ctx.lineTo(512,uni);
+        
+        uni*=2;
+
+    }
+
+    g1ctx.stroke();
+
+}
+
+
+
+
+
+
+//multi spiral comparison
+const graph = document.getElementById('len-comp-graph');
+const showtext = document.getElementById('shownumber');
+
+function drawBar(i,ns,gh){
+    let points = [];
+    let radius = 0;
+    let angle = 0;
+
+    let bars = document.createElement('div');
+    bars.className = "graph-bars";
+    bars.style.verticalAlign ="top";
+    bars.onmouseenter = ()=> {
+        showtext.innerText = i.toFixed(3);
+        if(document.getElementById('draw-harp').checked){
+            document.getElementById('sides-ctrl').value = i;
+            spiralSides = i;
+            resetScale();drawSpiralRect();
+        }
+    }
+
+    graph.appendChild(bars);
+    for (let n = 0; n <= ns; n++) {
+
+        angle += (Math.PI * 2) / i;
+        let x = 512/2 + radius * Math.cos(angle);
+        let y = 512/2 + radius * Math.sin(angle);
+
+        points[n] = [x-256, y-256];
+        radius += 1;
+        //radius *= spiralPad;
+        if (n > 0) {
+            let x1, x2, y1, y2;
+            x1 = points[n - 1][0];
+            x2 = points[n][0];
+            y1 = points[n - 1][1];
+            y2 = points[n][1];
+            let dist = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+
+            let colorv = Math.log2(dist)%1;
+
+            /*
+            if (colorv > equave) {
+                while (colorv > equave) {
+                    colorv /= equave;
+                }
+            }
+            else if (colorv < 1) {
+                while (colorv < 1) {
+                    colorv *= equave;
+                }
+            }
+            */
+            dist*=gh;
+            let bar = document.createElement('div');
+            bar.style.height = dist+"px";
+            bar.style.width = "1px";
+            bar.style.backgroundColor = "hsl("+colorv*360+",100%,50%)";           
+
+            bars.appendChild(bar);
+        }
+    }
+}
+
+function clearDraw(){
+    let bars = document.getElementsByClassName('graph-bars');
+    for(let i= bars.length; i>0;i--){
+        bars[i-1].remove()
+    }
+}
+
+function drawtotal(){
+    let min = parseFloat(document.getElementById('min-graph').value);
+    let max = parseFloat(document.getElementById('max-graph').value);
+    let step = parseFloat(document.getElementById('step-graph').value);
+    let nstrings = parseInt(document.getElementById('strings-graph').value);
+    let ghei = parseFloat(document.getElementById('height-graph').value);
+    for(let i = min; i<max; i+=step){
+        drawBar(i,nstrings,ghei);
+    }
+}
+
+
+
+
+
+//matrix
+
+const auCtrl = document.getElementById('matrix-auto');
+let autoUpdate = auCtrl.checked;
+auCtrl.addEventListener('input', function (){
+    autoUpdate = this.checked;
+});
+
+const acugraph = document.getElementById('acu-int');
+acugraph.style.position = "absolute";
+function drawAcu(){
+    let hor = 512;//pixel width
+    //nset = [];
+    let fst = stringsc[0];
+    let m;
+    let c;
+
+    let ll = GetTrueOne("denscale");
+    for(let i = 0; i<stringsc.length;i++){
+        let clog = Math.log2(stringsc[i]/fst);
+            c = clog%1;
+        switch(ll){
+            case 0:
+                let newl = stringsc[i]/fst;
+                m = newl;
+                if (m > equave) {
+                    while (m > equave) {
+                        m /= equave;
+                    }
+                }
+                else if (m < 1) {
+                    while (m < 1) {
+                        m *= equave;
+                    }
+                }
+                m=(m-1)*hor;
+                break;
+            case 1:
+                 m = c*hor;
+                break;
+        }
+
+        let mark = document.createElement('div');
+        mark.className = "acu-mark";
+        mark.style.position = "absolute";
+        mark.style.left = ((m))+"px";
+        mark.style.height = "20px";
+        mark.style.borderLeft = "1px solid hsla("+c*360+",100%,50%,0.9)";
+
+        mark.onmouseenter = function () {
+                if(pwm){
+                    noteAction(i,0);
+                }
+            };
+        acugraph.appendChild(mark);
+    }
+    draw12edo();
+}
+
+function clearAcu(){
+    let bars = document.getElementsByClassName('acu-mark');
+    for(let i= bars.length; i>0;i--){
+        bars[i-1].remove()
+    }
+}
+
+
+const rulergraph = document.getElementById('rulergraph');
+rulergraph.style.position = "relative";
+
+function draw12edo(){
+    let hor = 512;//pixel width
+    let m;
+
+    let tet = [2**(0/12),2**(1/12),2**(2/12),2**(3/12),2**(4/12),2**(5/12),2**(6/12),2**(7/12),2**(8/12),2**(9/12),2**(10/12),2**(11/12),2**(12/12)];
+
+    let ll = GetTrueOne("denscale");
+    for(let i = 0; i<tet.length;i++){
+        let clog = Math.log2(tet[i]);
+        switch(ll){
+            case 0:
+                m=(tet[i]-1)*hor;
+                break;
+            case 1:
+                 m = clog*hor;
+                break;
+        }
+
+        let mark = document.createElement('div');
+        mark.className = "acu-mark";
+        mark.style.position = "absolute";
+        mark.style.left = ((m))+"px";
+        mark.style.height = "45px";
+        mark.style.borderLeft = "1px dashed grey";
+        mark.style.width = "1px";
+
+        rulergraph.appendChild(mark);
+
+        let mark2 = document.createElement('div');
+        mark2.className = "text-mark";
+        mark2.style.position = "absolute";
+        mark2.innerHTML = i
+        mark2.style.bottom = "-12px";
+        mark2.style.right = "-1px";
+
+        mark.appendChild(mark2);
+    }
+}
+
+
+
+function getfraction(x) {
+    if (x == 0) return [0, 1];
+    let epsilon = Math.pow(10,-parseInt(document.getElementById('epsilonS').value)||-6);
+    const a = Math.abs(x);
+    let n = 0;
+    let d = 1;
+    let r;
+    while (true) {
+        r = n / d;
+        if (Math.abs((r - a) / a) < epsilon) {
+            break;
+        }
+        if (r < a) {
+            n++;
+        }
+        else {
+            d++;
+        }
+    }
+    return [x < 0 ? -n : n, d];
+}
+
+
+
+function saveScala(){
+        function getScale(){
+            var string = "";
+            let exportType = GetTrueOne('exportType');
+
+            for(let i=scale.length-2;i>=0;i--){
+                switch(exportType){
+                    case 0:
+                        let cents = (1200*Math.log2(scale[i])).toFixed(3);
+                        string+="\n"+cents;
+                    break;
+                    case 1:
+                    string+="\n"+Math.floor(scale[i]*100000)+"/100000";
+                    break;
+                    case 2:
+                        let rational = getfraction(scale[i]);
+                        string+="\n"+rational[0]+"/"+rational[1];
+                    break;
+                }
+                
+            }
+            return string;
+        }
+        let name = "Spiral-"+spiralSides+"-"+segments+"-"+spiralMargin+"-"+initRadi;
+        let sca = `! `+name+`.scl
+! SpiralTuner v1.99 xJBC
+!
+ `+name+`
+ `+segments+`
+!
+`+getScale();+`
+`;
+        let s = sca;
+        let blob = new Blob([s]);
+        let url = URL.createObjectURL(blob);
+        let link = document.getElementById('saveScaleA');
+        link.href = url;
+        link.download = name+".scl";
+}
+
+</script>
+
+
+</html>
