@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<head>
+<meta charset="UTF-8" />
+<title>zeros</title>
+  
+<style>
+    html {background-color: #111;}
+    #zkbbase {position:relative; width:768px; height: 256px; border:1px solid #555}
+    .zero-point{position: absolute; width: 5px; height: 10px; top:123px; cursor: pointer; border:1px solid #000;}
+    .zero-point:hover{border:1px dotted #fff;}
+    .vline{width: 1px;border-left:1px dashed #ccc; position:absolute; height: 256px;}
+    .hline{position: absolute; top:128px;border-top:1px dashed #ccc; width:100%}
+    .linetext{font-size:10px; position:absolute; color:#888888;top:2px;left:3px;font-family: Consolas,monospace;}
+    .zval{border:1px dashed #333;background-color: #005; color:#ccc;position:absolute; top:-20px; font-family: Consolas,monospace; font-size:10px;left:-10px;}
+
+    #controls{font-family: Consolas,monospace; font-size:11px; color:#7c7c7c;background-color: #000000; width: 768px; display: flex;justify-content: space-between; padding:2px; align-items: center;}
+
+    button {background-color: black; font-family: consolas; font-size:10px; color:#ccc;}
+    #vmappingdisplay{color:rgb(165, 223, 188);}
+    .zerotext{font-family: Cambria;color:rgb(0, 55, 255); font-size:12px;display:inline;}
+    #shadowbg{background-color: rgba(0, 0, 0, 0.445);position:absolute;width:98%; height:98%;z-index: 10;margin:0;}
+    #startBtn:hover{border:1px dashed white}
+    #startBtn{border:1px dashed black}
+</style>
+
+<style>
+    input[type="range"] {
+        appearance: none;
+        background: transparent;
+        cursor: pointer;
+        width: auto;
+        max-width: 65px;
+        vertical-align: middle;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+        background: #ddd;
+        height: 6px;
+        border:1px solid #484848;
+    }
+
+    input[type="range"]::-moz-range-track {
+        background: #ddd;
+        height: 6px;
+        border:1px solid #484848;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -5px; /* Centers thumb on track */
+    background-color:#888;
+    height: 14px;
+    width: 7px;
+    border:1px solid #484848;
+    border-radius: 0;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+    border: none;
+    background-color:#484848;
+    height: 14px;
+    width: 7px;
+    border:1px solid #666;
+    border-radius: 0;
+    }
+
+    input[type="number"] { padding: 0px; width: 40px; border-radius: none; font-weight: bold; font-family: monospace; color:black; background-color: #778e8d; padding-left:3px;text-shadow: 0 0 black; font-size:11px; }
+  input[type="number"]:focus{background-color: #00ddff;}
+</style>
+
+</head>
+<body>
+
+  <main>
+    <div id="shadowbg"><button id="startBtn" style="background-color: blue;">Render/Start</button></div>
+    <div id="zkbbase"></div>
+    <div id="controls">
+        <div id="vmappingdisplay">
+        </div>
+        <div class="audiocontrols">
+            Freq &times; : <input type="number" step="0.05" value="4.45" id="zhzmap"> | 
+            <button onclick="playOrder(chords,1.5,400)">Play Intro</button> 
+            <button onclick="playOrder(motif,1,200)">Play Melody</button> 
+            Volume: <input type="range" min="0" max="1" value="0.5" step="0.01" id="volume">
+        </div>
+    </div>
+  </main>
+
+
+<script>
+
+const ZEROS = [
+      14.134725, 21.022040, 25.010858, 30.424876, 32.935062,
+      37.586178, 40.918719, 43.327073, 48.005151, 49.773832,
+      52.970321, 56.446248, 59.347044, 60.831779, 65.112544,
+      67.079811, 69.546402, 72.067158, 75.704691, 77.144840,
+      79.337375, 82.910381, 84.735493, 87.425275, 88.809111,
+      92.491899, 94.651344, 95.870634, 98.831194, 101.317851,
+      103.725538
+    ];
+
+const zkbbase = document.getElementById('zkbbase');
+
+let scale = 7;
+
+function createzkb(){
+
+    const vui = document.getElementById('vmappingdisplay')
+
+    for(let i = 0; i<ZEROS.length;i++){
+
+        let zero = document.createElement('div');
+        zero.className = "zero-point";
+        zero.style.position = "absolute";
+        zero.id = "z"+(i+1);
+        zero.style.left = ZEROS[i]*scale + "px";
+        let frac = Math.log2(ZEROS[i]/ZEROS[0])%1
+        zero.style.background = "hsl("+frac*360+",100%,50%)";
+        zkbbase.appendChild(zero);
+
+        zero.onmouseover = function(){
+            let v = zero.querySelector(".zval");
+            v.style.display = "block";
+            vui.innerHTML = "<div class='zerotext'> z<sub>"+(i+1)+"</sub>:"+ ZEROS[i] + "</div> x "+basehz+ " = f"+  ZEROS[i]*basehz ;
+            playnote(ZEROS[i],1.5);
+        }
+
+        zero.onmouseout = function(){
+            let v = zero.querySelector(".zval");
+            v.style.display = "none";
+            vui.innerHTML = "";
+        }
+
+        let zval = document.createElement('div');
+        zval.className = "zval"; zval. style.display="none"
+        zval.innerText = ZEROS[i];
+
+        zero.appendChild(zval)
+    }
+
+}
+
+function creategrid(){
+
+    let hline = document.createElement('div');
+    hline.className = "hline";
+    zkbbase.appendChild(hline);
+
+    for(let i=0; i<11; i++){
+        let line = document.createElement('div');
+        line.className = "vline";
+        line.style.left = (i*10*scale)+"px";
+        zkbbase.appendChild(line);
+
+        let ltext = document.createElement('div');
+        ltext.innerText = i*10;
+        ltext.className = "linetext";
+
+        line.appendChild(ltext)
+    }
+}
+
+creategrid();
+
+</script>
+
+
+
+<script>
+
+let audioContext, masterGain;
+
+document.getElementById('startBtn').addEventListener('click', () => { initAudio(); createzkb(); document.getElementById('startBtn').style.display='none';
+document.getElementById('shadowbg').style.display='none';
+ });
+
+function initAudio() {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0.5;
+    masterGain.connect(audioContext.destination);
+
+    setGuitar();
+}
+
+
+
+
+const volumeCtrl = document.getElementById("volume");
+volumeCtrl.addEventListener('input', function () {
+    masterGain.gain.value = this.value;
+});
+
+let basehz = 4.45;
+const basehzCtrl = document.getElementById("zhzmap");
+basehzCtrl.addEventListener('input', function () {
+    basehz = this.value;
+});
+
+
+
+let guitarWaveform, guitarWaveformII;
+function setGuitar(){
+    let real = new Float32Array([0.16436706483364105, -0.43988853693008423, 0.055948104709386826, 0.14110679924488068, -0.07509560137987137, 0.06662444770336151, 0.05897396802902222, -0.005172446835786104, -0.037030838429927826, -0.0014124794397503138]);
+    let imag = new Float32Array(real.length).fill(0);
+    let realr = new Float32Array([0.9258902072906494, -0.0072465683333575726, -0.16209977865219116, -0.030446451157331467, -0.11308002471923828, 0.10021530091762543, -0.09616287052631378, 0.08078581839799881, -0.09976911544799805, 0.04616180434823036, 0.07181178778409958, -0.05903996154665947, -0.053067538887262344, -0.04850637540221214, -0.028017962351441383, 0.03970697149634361, 0.030195031315088272, 0.055277321487665176, -0.052398476749658585, -0.04479886218905449, 0.03287266194820404, -0.01838614046573639, -0.01784912496805191, 0.0062774475663900375, -0.00042076443787664175, -0.03516609966754913, 0.01795848086476326, 0.014485829509794712, -0.00019342778250575066, 0.027610216289758682, 0.009669559076428413, -0.00030690283165313303, -0.0038343218620866537, -0.020989296957850456, -0.004148482345044613, 0.027297427877783775, -0.00044639737461693585, -0.015786562114953995, -0.00018196720338892192, 0.021016612648963928, 0.0018101675668731332, -0.002985738217830658, 0.0059514837339520454, 0.015043898485600948, 0.02082366682589054, 0.014005002565681934, -0.01941320113837719, 0.008211684413254261, -0.014812914654612541, 0.013135639950633049, -0.002958318218588829, 0.00032697379356250167, -0.003346458775922656, 0.010548711754381657, 0.0100685004144907, -0.016780061647295952, 0.008900454267859459, 0.0015407237224280834, -0.01387739460915327, 0.014247828163206577, 0.008795399218797684, 0.0039942520670592785, 0.003987849690020084, -0.0014850485604256392, -0.005390774458646774, -0.008327859453856945, 0.012279842980206013, 0.007769627030938864, -0.005480640567839146, -0.00043552624993026257, -0.010400429368019104, -0.004456645809113979, 0.0019532651640474796, -0.0074810790829360485, 0.001614307169802487, 0.008337220177054405, 0.004391784779727459, 0.00040024970076046884, -0.0006107338704168797, -0.004466195125132799, -0.004752593580633402]);
+    let imagr = new Float32Array(realr.length).fill(0);
+
+    guitarWaveform = audioContext.createPeriodicWave(real,imag);
+    guitarWaveformII = audioContext.createPeriodicWave(realr,imagr);
+}
+
+
+
+let sus = 0.2,nl=1.5,att=0.0,rel=.8;
+
+function playnote(f,nl=1.5){
+    
+    let freq = f*basehz;
+    let osc = audioContext.createOscillator();
+    osc.setPeriodicWave(guitarWaveform);
+    //osc.waveform  = "triangle"
+    let noteGain = audioContext.createGain();
+        noteGain.gain.setValueAtTime(0, 0);
+        noteGain.gain.linearRampToValueAtTime(sus, audioContext.currentTime + nl * att);
+        noteGain.gain.setValueAtTime(sus, audioContext.currentTime + nl - nl * rel);
+        noteGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + nl);
+
+    osc.frequency.value = freq;
+    osc.start(0);
+    osc.stop(audioContext.currentTime + nl);
+    osc.connect(noteGain);
+    noteGain.connect(masterGain);
+
+
+    let osct = audioContext.createOscillator();
+    osct.setPeriodicWave(guitarWaveformII);
+    //osc.waveform  = "triangle"
+    let noteGaint = audioContext.createGain();
+        noteGaint.gain.setValueAtTime(0, 0);
+        noteGaint.gain.linearRampToValueAtTime(sus, audioContext.currentTime + nl*.5 * att);
+        noteGaint.gain.setValueAtTime(.2, audioContext.currentTime + nl*.5 - nl*.5 * rel);
+        noteGaint.gain.linearRampToValueAtTime(0, audioContext.currentTime + nl*.5);
+
+    osct.frequency.value = freq;
+    osct.start(0);
+    osct.stop(audioContext.currentTime + nl*.5);
+    osct.connect(noteGaint);
+
+    noteGaint.connect(masterGain);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//player
+
+let chords = [0,1,4,5,"x",1,"x","x",2,4,5,9,1,5,9,11];
+let motif = [22,24,22,18,15,18,22];
+
+let timer;
+
+function playOrder(s, nl,ms) {
+    let cnote = 0;
+    let loop = false;
+    timer = setInterval( play,ms );
+    let seq = s
+
+    function play() {
+        let v = seq[cnote % seq.length]
+        let x = ZEROS[v] || "x";
+        console.log(x)
+        if(x!="x"){
+            
+            noteAction(x,nl,v);}
+        cnote++;
+        if(cnote==seq.length) {
+             stopSounds();
+        }
+    }
+}
+
+function stopSounds() {
+    window.clearInterval(timer);
+}
+
+function noteAction(f,nl,c){
+    playnote(f,nl);
+    light(c);
+}
+
+function light(id){
+    let el = document.getElementById("z"+(id+1));
+    el.style.borderColor = "#fff";
+            setTimeout(reset1, 100);
+            function reset1() {
+                el.style.borderColor = "#000"
+            }
+}
+
+</script>
+
+</body>
+</html>
